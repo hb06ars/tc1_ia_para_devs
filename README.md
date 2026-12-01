@@ -6,7 +6,7 @@
 
 | Participante | RM |
 |---|---|
-| Douglas Wilson da Luz Dorigon | - |
+| Douglas Wilson da Luz Dorigon | RM379910 |
 | Edigar Pierott Torres | - |
 | Eduardo Alves de Oliveira | RM374195 |
 | José Henrique Siqueira Brandão | RM379302 |
