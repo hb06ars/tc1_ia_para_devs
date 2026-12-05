@@ -438,7 +438,7 @@
         if (!response.ok) throw new Error(data.detail || "Não foi possível analisar a imagem.");
         document.getElementById("image-diagnosis").textContent = `Classe estimada: ${data.diagnosis}`;
         document.getElementById("image-probability").textContent =
-          `Score para malignidade: ${(data.probability_malignant * 100).toFixed(1)}% · limiar: ${(data.threshold * 100).toFixed(1)}%`;
+          `Score CNN para malignidade: ${data.score_malignant.toFixed(3)} · limiar de classificação: ${data.threshold.toFixed(3)} (score não calibrado como probabilidade)`;
         imageResult.classList.add("visible");
         imageStatusBox.className = "status";
       } catch (error) {

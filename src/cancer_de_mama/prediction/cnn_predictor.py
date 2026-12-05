@@ -55,6 +55,9 @@ class BreastCancerCNNPredictor:
         self.image_size = int(metadata["image_size"])
         if not 0 <= self.threshold <= 1 or self.image_size <= 0:
             raise ValueError("Os metadados do modelo CNN são inválidos.")
+        self.threshold_unit = metadata.get("threshold_unit", "lesion")
+        if self.threshold_unit != "lesion":
+            raise ValueError("O limiar salvo não corresponde à classificação de uma imagem por vez.")
 
         self.model = BreastCancerCNN()
         self.model.load_state_dict(
@@ -78,15 +81,14 @@ class BreastCancerCNNPredictor:
 
         image_tensor = torch.from_numpy(image_array).unsqueeze(0).unsqueeze(0)
         with torch.inference_mode():
-            probability_malignant = float(
+            score_malignant = float(
                 torch.sigmoid(self.model(image_tensor)).item()
             )
 
         return {
             "diagnosis": (
-                "Maligno" if probability_malignant >= self.threshold else "Benigno"
+                "Maligno" if score_malignant >= self.threshold else "Benigno"
             ),
-            "probability_malignant": probability_malignant,
+            "score_malignant": score_malignant,
             "threshold": self.threshold,
         }
-

@@ -143,6 +143,20 @@ Para treinar e habilitar a classificação por imagem:
    use **Analisar recorte de imagem com CNN**. Para testar a API diretamente,
    envie uma imagem no campo `file` para `POST /api/predict-image`.
 
+Para a classificação por imagem, o notebook escolhe na validação o maior
+limiar que atinge pelo menos **95% de sensibilidade para malignidade** no nível
+de lesão. Na validação atual isso correspondeu a detectar 166 de 174 lesões
+malignas; 8 ficaram abaixo do limiar. Sensibilidade de 95% não significa 95%
+de chance de acerto numa previsão benigna: o VPN observado na validação foi
+47/55 (85,5%). O score da rede não é uma probabilidade calibrada, e as métricas
+da validação não garantem o desempenho em novos dados.
+
+Com o limiar selecionado na validação, no teste já consultado durante o
+desenvolvimento foram detectadas 254 de 276 lesões malignas (92,0%), e 72 de
+428 benignas foram classificadas corretamente (16,8%); 22 malignas foram
+classificadas como benignas. O VPN neste teste foi 72/94 (76,6%). Esses números
+são exploratórios, não uma avaliação final independente.
+
 No Docker, reconstrua a imagem com `docker build -t cancer-mama .` para incluir
 as dependências CPU da CNN. Os arquivos versionados em `executaveis_cnn/` são
 copiados para a imagem:

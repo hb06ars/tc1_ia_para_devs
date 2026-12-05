@@ -216,6 +216,6 @@ async def predict_image(file: UploadFile = File(...)):
     return {
         "model": "CNN CBIS-DDSM",
         "diagnosis": prediction["diagnosis"],
-        "probability_malignant": prediction["probability_malignant"],
+        "score_malignant": prediction["score_malignant"],
         "threshold": prediction["threshold"],
     }

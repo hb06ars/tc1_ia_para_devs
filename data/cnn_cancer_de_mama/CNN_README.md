@@ -107,9 +107,11 @@ o caminho de um recorte de imagem; para habilitar o seletor visual, instale
 - Os testes oficiais de massas e calcificações são preservados para avaliação
   final. Pacientes que aparecem em qualquer teste oficial são removidos do
   treino. O conjunto de validação é separado do treino por paciente.
-- O limiar é definido apenas na validação, buscando maior sensibilidade sujeita
-  a uma especificidade mínima configurável. Isso não assegura desempenho igual
-  no teste nem segurança clínica.
+- O limiar é definido apenas na validação como o maior valor que alcança pelo
+  menos 95% de sensibilidade para malignidade, no nível de lesão, compatível
+  com a classificação de uma imagem por vez na página. Essa meta não garante
+  sensibilidade igual no teste nem segurança clínica; pode haver falsos
+  negativos e muitos falsos positivos.
 - São mostradas métricas no nível de lesão e de paciente, além de falsos
   negativos, matrizes de confusão e curvas ROC/precisão-revocação.
 
@@ -125,6 +127,15 @@ não representam pacientes únicos. O notebook também oferece o envio interativ
 de uma imagem após o treino. A pasta é criada pelo notebook.
 Os resultados são experimentais e não devem ser interpretados como validação
 clínica.
+
+Com sensibilidade mínima de 95%, a validação atual detectou 166 de 174 lesões
+malignas (95,4%) e classificou 47 de 229 benignas corretamente (20,5% de
+especificidade); o VPN foi 47/55 (85,5%). Com esse limiar, no teste já
+consultado durante o desenvolvimento, detectou 254 de 276 malignas (92,0%) e
+classificou corretamente 72 de 428 benignas (16,8%), com 22 falsos negativos e
+356 falsos positivos; o VPN foi 72/94 (76,6%). Como o teste já foi consultado
+durante o desenvolvimento, esses números são exploratórios, não uma avaliação
+independente nem garantia para novos casos.
 
 ## Referência
 
