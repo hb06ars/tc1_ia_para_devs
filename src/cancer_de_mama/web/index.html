@@ -63,6 +63,19 @@
     .image-result.visible { display: block; }
     .image-result strong { display: block; margin-bottom: 4px; font-size: 18px; }
     .image-layout { margin-top: 20px; }
+    [hidden] { display: none !important; }
+    .mode-picker { max-width: 760px; margin: 0 auto; padding: 28px; }
+    .mode-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 22px 0; }
+    .mode-option { position: relative; display: flex; gap: 14px; align-items: flex-start; padding: 20px; border: 1px solid var(--line); border-radius: 12px; cursor: pointer; transition: .15s; }
+    .mode-option:hover { border-color: #99c9c4; background: #f8fffe; }
+    .mode-option:has(input:checked) { border-color: var(--teal); box-shadow: 0 0 0 2px rgba(15, 118, 110, .12); background: #f0fdfa; }
+    .mode-option input { margin-top: 4px; accent-color: var(--teal); }
+    .mode-option strong { display: block; margin-bottom: 4px; }
+    .mode-option span { color: var(--muted); font-size: 13px; }
+    .mode-continue { width: 100%; }
+    .workspace-heading { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
+    .workspace-heading h1 { margin: 0; font-size: clamp(25px, 4vw, 34px); }
+    .workspace-heading .button { flex: 0 0 auto; }
     .results { display: none; margin-top: 26px; }
     .results.visible { display: block; }
     .results-title { display: flex; justify-content: space-between; align-items: end; gap: 12px; margin: 0 2px 12px; }
@@ -100,6 +113,9 @@
     @media (max-width: 520px) {
       main { width: calc(100% - 24px); margin-top: 28px; }
       .upload { padding: 17px; }
+      .mode-picker { padding: 20px; }
+      .mode-options { grid-template-columns: 1fr; }
+      .workspace-heading { align-items: flex-start; flex-direction: column; }
       .actions { flex-direction: column; }
       .results-title { align-items: flex-start; flex-direction: column; }
       .summary { grid-template-columns: 1fr 1fr; }
@@ -114,12 +130,28 @@
     <div class="top-note">IA para Devs · Turma 13IADT · demonstração acadêmica</div>
   </div></header>
   <main>
-    <section class="intro">
+    <section class="intro mode-picker" id="mode-picker">
       <span class="eyebrow">Classificação experimental</span>
-      <h1>Explore os resultados de uma planilha.</h1>
-      <p>Envie um CSV com as 30 características numéricas e veja a classificação estimada para cada linha.</p>
+      <h1>Como deseja fazer a análise?</h1>
+      <p>Escolha uma forma de envio para continuar. Você pode voltar e trocar de opção quando quiser.</p>
+      <div class="mode-options" role="radiogroup" aria-label="Tipo de análise">
+        <label class="mode-option">
+          <input type="radio" name="analysis-mode" value="csv">
+          <span><strong>Planilha CSV</strong><span>Classifique registros com as características numéricas da base tabular.</span></span>
+        </label>
+        <label class="mode-option">
+          <input type="radio" name="analysis-mode" value="image">
+          <span><strong>Imagem com CNN</strong><span>Envie um recorte de lesão mamográfica para análise experimental.</span></span>
+        </label>
+      </div>
+      <button class="button button-primary mode-continue" id="continue-mode" type="button" disabled>Continuar</button>
     </section>
-    <div class="layout">
+    <section id="workspace" hidden>
+      <div class="workspace-heading">
+        <button class="button button-secondary" id="back-home" type="button">← Voltar ao início</button>
+        <h1 id="workspace-title"></h1>
+      </div>
+      <div class="layout" id="csv-view" hidden>
       <section class="card upload" aria-labelledby="upload-title">
         <h2 id="upload-title">Enviar dados</h2>
         <p class="subtle">CSV separado por vírgulas. As colunas devem usar os nomes esperados pelo modelo.</p>
@@ -144,8 +176,8 @@
         <div class="step"><span class="number">3</span><div><strong>Consulte as estimativas</strong><span>Veja a quantidade e a classe prevista para cada linha.</span></div></div>
         <div class="warning"><strong>Uso acadêmico somente.</strong> Esta demonstração não realiza diagnóstico, não substitui avaliação profissional e não deve orientar decisões de saúde.</div>
       </aside>
-    </div>
-    <div class="layout image-layout">
+      </div>
+      <div class="layout image-layout" id="image-view" hidden>
       <section class="card upload" aria-labelledby="image-upload-title">
         <h2 id="image-upload-title">Analisar recorte de imagem com CNN</h2>
         <p class="subtle">Envie um recorte de lesão mamográfica JPEG, PNG ou BMP. Máximo de 5 MB.</p>
@@ -174,8 +206,8 @@
         <div class="step"><span class="number">3</span><div><strong>Consulte a estimativa</strong><span>O score para a classe maligna não é calibrado como risco clínico.</span></div></div>
         <div class="warning"><strong>Uso acadêmico somente.</strong> A CNN não localiza lesões em mamografias completas. Não use a saída para diagnóstico, triagem, alta ou decisões de saúde.</div>
       </aside>
-    </div>
-    <section class="results" id="results" aria-labelledby="results-title">
+      </div>
+      <section class="results" id="results" aria-labelledby="results-title" hidden>
       <div class="results-title">
         <div><h2 id="results-title">Resumo das previsões</h2><span id="total-label"></span></div>
         <label class="sort-control" for="classification-sort">Ordenar
@@ -196,6 +228,7 @@
         <table><thead><tr><th>Registro / ID</th><th>Classificação estimada</th><th>Probabilidades estimadas</th></tr></thead><tbody id="results-body"></tbody></table>
       </div></div>
       <p class="results-note">As porcentagens são estimativas de probabilidade do modelo, não medidas de precisão ou certeza clínica. Registros próximos de 50% têm probabilidades estimadas mais equilibradas entre as classes.</p>
+      </section>
     </section>
   </main>
   <footer>Classificador experimental · A decisão sobre saúde deve ser tomada por profissionais qualificados.</footer>
@@ -214,9 +247,46 @@
     const imageStatusBox = document.getElementById("image-status");
     const imagePreview = document.getElementById("image-preview");
     const imageResult = document.getElementById("image-result");
+    const modePicker = document.getElementById("mode-picker");
+    const continueModeButton = document.getElementById("continue-mode");
+    const workspace = document.getElementById("workspace");
+    const workspaceTitle = document.getElementById("workspace-title");
+    const csvView = document.getElementById("csv-view");
+    const imageView = document.getElementById("image-view");
     let activeImage = null;
     let activeFile = null;
     let currentResults = [];
+    let activeMode = null;
+
+    document.querySelectorAll('input[name="analysis-mode"]').forEach(radio => {
+      radio.addEventListener("change", () => {
+        continueModeButton.disabled = false;
+      });
+    });
+    continueModeButton.addEventListener("click", () => {
+      const selectedMode = document.querySelector('input[name="analysis-mode"]:checked');
+      if (!selectedMode) return;
+      activeMode = selectedMode.value;
+      const isCsvMode = activeMode === "csv";
+      workspaceTitle.textContent = isCsvMode
+        ? "Análise por planilha"
+        : "Análise de imagem com CNN";
+      csvView.hidden = !isCsvMode;
+      imageView.hidden = isCsvMode;
+      results.hidden = !isCsvMode;
+      modePicker.hidden = true;
+      workspace.hidden = false;
+    });
+    document.getElementById("back-home").addEventListener("click", () => {
+      workspace.hidden = true;
+      modePicker.hidden = false;
+      document.querySelectorAll('input[name="analysis-mode"]').forEach(radio => {
+        radio.checked = false;
+      });
+      continueModeButton.disabled = true;
+      activeMode = null;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
 
     function showStatus(message, kind) {
       statusBox.textContent = message;
