@@ -89,3 +89,4 @@ class BreastCancerCNNPredictor:
             "probability_malignant": probability_malignant,
             "threshold": self.threshold,
         }
+
