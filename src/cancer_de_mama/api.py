@@ -11,6 +11,8 @@ from src.cancer_de_mama.prediction.breast_cancer_predictor import BreastCancerPr
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 MODEL_PATH = PROJECT_ROOT / "results" / "breast_cancer_model.joblib"
+CNN_MODEL_PATH = PROJECT_ROOT / "results" / "cnn_cbis_ddsm_best.pt"
+CNN_METADATA_PATH = PROJECT_ROOT / "results" / "cnn_metadata.json"
 DATASET_PATH = PROJECT_ROOT / "data" / "breast_cancer.csv"
 WEB_PAGE = Path(__file__).parent / "web" / "index.html"
 MAX_UPLOAD_BYTES = 5 * 1024 * 1024
@@ -20,7 +22,7 @@ IGNORED_COLUMNS = {"id", "diagnosis"}
 app = FastAPI(
     title="Classificador experimental de câncer de mama",
     description=(
-        "Demonstração acadêmica para classificar registros de CSV. "
+        "Demonstração acadêmica para classificar registros de CSV e recortes de imagem. "
         "Não é uma ferramenta de diagnóstico."
     ),
     version="1.0.0",
@@ -36,6 +38,13 @@ def get_predictor():
     return BreastCancerPredictor(MODEL_PATH)
 
 
+@lru_cache(maxsize=1)
+def get_cnn_predictor():
+    from src.cancer_de_mama.prediction.cnn_predictor import BreastCancerCNNPredictor
+
+    return BreastCancerCNNPredictor(CNN_MODEL_PATH, CNN_METADATA_PATH)
+
+
 @app.get("/", include_in_schema=False)
 def home():
     return FileResponse(WEB_PAGE)
@@ -43,7 +52,11 @@ def home():
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "model_available": MODEL_PATH.is_file()}
+    return {
+        "status": "ok",
+        "model_available": MODEL_PATH.is_file(),
+        "cnn_model_available": CNN_MODEL_PATH.is_file() and CNN_METADATA_PATH.is_file(),
+    }
 
 
 @app.get("/api/template", include_in_schema=False)
@@ -165,4 +178,44 @@ async def predict(file: UploadFile = File(...)):
             "malignant": len(results) - benign_count,
         },
         "results": results,
+    }
+
+
+@app.post("/api/predict-image")
+async def predict_image(file: UploadFile = File(...)):
+    filename = file.filename or ""
+    if Path(filename).suffix.lower() not in {".jpg", ".jpeg", ".png", ".bmp"}:
+        raise HTTPException(
+            status_code=400, detail="Envie uma imagem JPEG, PNG ou BMP."
+        )
+
+    contents = await file.read(MAX_UPLOAD_BYTES + 1)
+    if len(contents) > MAX_UPLOAD_BYTES:
+        raise HTTPException(status_code=413, detail="A imagem excede o limite de 5 MB.")
+    if not contents:
+        raise HTTPException(status_code=400, detail="O arquivo de imagem está vazio.")
+
+    try:
+        predictor = get_cnn_predictor()
+    except FileNotFoundError as error:
+        raise HTTPException(status_code=503, detail=str(error)) from error
+    except ModuleNotFoundError as error:
+        raise HTTPException(
+            status_code=503,
+            detail=(
+                "Dependências da CNN ausentes. Instale o PyTorch e o Pillow "
+                "conforme as instruções do README."
+            ),
+        ) from error
+
+    try:
+        prediction = predictor.predict(contents)
+    except (OSError, ValueError) as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
+
+    return {
+        "model": "CNN CBIS-DDSM",
+        "diagnosis": prediction["diagnosis"],
+        "probability_malignant": prediction["probability_malignant"],
+        "threshold": prediction["threshold"],
     }

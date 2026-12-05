@@ -57,6 +57,12 @@
     .step strong { display: block; font-size: 13px; }
     .step span:last-child { color: var(--muted); font-size: 12px; }
     .warning { margin-top: 18px; padding: 13px; border: 1px solid #fed7aa; border-radius: 10px; background: #fff7ed; color: #9a3412; font-size: 12px; }
+    .image-preview { display: none; max-width: 100%; max-height: 240px; margin: 14px auto 0; border-radius: 9px; }
+    .image-preview.visible { display: block; }
+    .image-result { display: none; margin-top: 14px; padding: 14px; border-radius: 9px; background: #f1f5f9; }
+    .image-result.visible { display: block; }
+    .image-result strong { display: block; margin-bottom: 4px; font-size: 18px; }
+    .image-layout { margin-top: 20px; }
     .results { display: none; margin-top: 26px; }
     .results.visible { display: block; }
     .results-title { display: flex; justify-content: space-between; align-items: end; gap: 12px; margin: 0 2px 12px; }
@@ -139,6 +145,36 @@
         <div class="warning"><strong>Uso acadêmico somente.</strong> Esta demonstração não realiza diagnóstico, não substitui avaliação profissional e não deve orientar decisões de saúde.</div>
       </aside>
     </div>
+    <div class="layout image-layout">
+      <section class="card upload" aria-labelledby="image-upload-title">
+        <h2 id="image-upload-title">Analisar recorte de imagem com CNN</h2>
+        <p class="subtle">Envie um recorte de lesão mamográfica JPEG, PNG ou BMP. Máximo de 5 MB.</p>
+        <div class="dropzone" id="image-dropzone">
+          <div class="upload-icon" aria-hidden="true">⇧</div>
+          <strong>Arraste uma imagem para cá</strong>
+          <p>O modelo analisa recortes de lesão, não mamografias completas.</p>
+          <button class="button button-secondary" id="choose-image" type="button">Selecionar imagem</button>
+          <input class="file-input" id="image-input" type="file" accept=".jpg,.jpeg,.png,.bmp,image/jpeg,image/png,image/bmp">
+        </div>
+        <img class="image-preview" id="image-preview" alt="Pré-visualização do recorte selecionado">
+        <div class="selected" id="selected-image"></div>
+        <div class="actions">
+          <button class="button button-primary" id="analyze-image" type="button" disabled>Analisar imagem</button>
+        </div>
+        <div class="status" id="image-status" role="status" aria-live="polite"></div>
+        <div class="image-result" id="image-result" aria-live="polite">
+          <strong id="image-diagnosis"></strong>
+          <span id="image-probability"></span>
+        </div>
+      </section>
+      <aside class="card info">
+        <h2>Sobre a CNN</h2>
+        <div class="step"><span class="number">1</span><div><strong>Treine o modelo</strong><span>Execute o notebook CNN para gerar os pesos e o limiar na pasta results.</span></div></div>
+        <div class="step"><span class="number">2</span><div><strong>Envie um recorte</strong><span>A imagem é redimensionada para 160 × 160 pixels e convertida para tons de cinza.</span></div></div>
+        <div class="step"><span class="number">3</span><div><strong>Consulte a estimativa</strong><span>O score para a classe maligna não é calibrado como risco clínico.</span></div></div>
+        <div class="warning"><strong>Uso acadêmico somente.</strong> A CNN não localiza lesões em mamografias completas. Não use a saída para diagnóstico, triagem, alta ou decisões de saúde.</div>
+      </aside>
+    </div>
     <section class="results" id="results" aria-labelledby="results-title">
       <div class="results-title">
         <div><h2 id="results-title">Resumo das previsões</h2><span id="total-label"></span></div>
@@ -172,12 +208,55 @@
     const results = document.getElementById("results");
     const resultsBody = document.getElementById("results-body");
     const classificationSort = document.getElementById("classification-sort");
+    const imageInput = document.getElementById("image-input");
+    const imageDropzone = document.getElementById("image-dropzone");
+    const imageAnalyzeButton = document.getElementById("analyze-image");
+    const imageStatusBox = document.getElementById("image-status");
+    const imagePreview = document.getElementById("image-preview");
+    const imageResult = document.getElementById("image-result");
+    let activeImage = null;
     let activeFile = null;
     let currentResults = [];
 
     function showStatus(message, kind) {
       statusBox.textContent = message;
       statusBox.className = `status visible ${kind}`;
+    }
+    function showImageStatus(message, kind) {
+      imageStatusBox.textContent = message;
+      imageStatusBox.className = `status visible ${kind}`;
+    }
+    function chooseImage(file) {
+      if (!file) return;
+      const allowedTypes = ["image/jpeg", "image/png", "image/bmp"];
+      const allowedExtensions = /\.(jpe?g|png|bmp)$/i;
+      const supportedType = !file.type || allowedTypes.includes(file.type) || file.type === "image/x-ms-bmp";
+      if (!supportedType || !allowedExtensions.test(file.name)) {
+        activeImage = null;
+        imageAnalyzeButton.disabled = true;
+        imagePreview.classList.remove("visible");
+        document.getElementById("selected-image").classList.remove("visible");
+        imageResult.classList.remove("visible");
+        showImageStatus("Escolha uma imagem JPEG, PNG ou BMP.", "error");
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        activeImage = null;
+        imageAnalyzeButton.disabled = true;
+        imagePreview.classList.remove("visible");
+        document.getElementById("selected-image").classList.remove("visible");
+        imageResult.classList.remove("visible");
+        showImageStatus("A imagem excede o limite de 5 MB.", "error");
+        return;
+      }
+      activeImage = file;
+      document.getElementById("selected-image").textContent = `Imagem selecionada: ${file.name}`;
+      document.getElementById("selected-image").classList.add("visible");
+      imagePreview.src = URL.createObjectURL(file);
+      imagePreview.classList.add("visible");
+      imageAnalyzeButton.disabled = false;
+      imageResult.classList.remove("visible");
+      imageStatusBox.className = "status";
     }
     function chooseFile(file) {
       if (!file) return;
@@ -249,6 +328,8 @@
     classificationSort.addEventListener("change", renderResultRows);
     document.getElementById("choose-file").addEventListener("click", () => fileInput.click());
     fileInput.addEventListener("change", () => chooseFile(fileInput.files[0]));
+    document.getElementById("choose-image").addEventListener("click", () => imageInput.click());
+    imageInput.addEventListener("change", () => chooseImage(imageInput.files[0]));
     for (const eventName of ["dragenter", "dragover"]) {
       dropzone.addEventListener(eventName, event => {
         event.preventDefault();
@@ -262,6 +343,40 @@
       });
     }
     dropzone.addEventListener("drop", event => chooseFile(event.dataTransfer.files[0]));
+    for (const eventName of ["dragenter", "dragover"]) {
+      imageDropzone.addEventListener(eventName, event => {
+        event.preventDefault();
+        imageDropzone.classList.add("dragging");
+      });
+    }
+    for (const eventName of ["dragleave", "drop"]) {
+      imageDropzone.addEventListener(eventName, event => {
+        event.preventDefault();
+        imageDropzone.classList.remove("dragging");
+      });
+    }
+    imageDropzone.addEventListener("drop", event => chooseImage(event.dataTransfer.files[0]));
+    imageAnalyzeButton.addEventListener("click", async () => {
+      if (!activeImage) return;
+      imageAnalyzeButton.disabled = true;
+      showImageStatus("Classificando o recorte…", "loading");
+      const formData = new FormData();
+      formData.append("file", activeImage);
+      try {
+        const response = await fetch("/api/predict-image", { method: "POST", body: formData });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || "Não foi possível analisar a imagem.");
+        document.getElementById("image-diagnosis").textContent = `Classe estimada: ${data.diagnosis}`;
+        document.getElementById("image-probability").textContent =
+          `Score para malignidade: ${(data.probability_malignant * 100).toFixed(1)}% · limiar: ${(data.threshold * 100).toFixed(1)}%`;
+        imageResult.classList.add("visible");
+        imageStatusBox.className = "status";
+      } catch (error) {
+        showImageStatus(error.message || "Falha ao comunicar com a aplicação.", "error");
+      } finally {
+        imageAnalyzeButton.disabled = !activeImage;
+      }
+    });
     analyzeButton.addEventListener("click", async () => {
       if (!activeFile) return;
       analyzeButton.disabled = true;

@@ -13,9 +13,12 @@ lesões mamográficas como benignos ou malignos.
 ## Estrutura esperada
 
 ```text
-.
-├── cnn_cancer_mama.ipynb
-├── requirements.txt
+raiz-do-projeto/
+├── data/
+│   └── cnn_cancer_de_mama/
+│       ├── cnn_cancer_mama.ipynb
+│       ├── cnn_requirements.txt
+│       └── CNN_README.md
 └── cancer_de_mama_imagens/
     ├── csv/
     │   ├── calc_case_description_test_set.csv
@@ -41,7 +44,7 @@ python -m venv .venv
 source .venv/Scripts/activate
 python -m pip install --upgrade pip
 python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
-python -m pip install -r requirements.txt
+python -m pip install -r data/cnn_cancer_de_mama/cnn_requirements.txt
 ```
 
 O primeiro comando cria o ambiente `.venv`; só depois dele o comando `source`
@@ -60,9 +63,9 @@ Ainda na raiz do projeto e com o ambiente virtual ativado:
 python -m jupyter lab
 ```
 
-No navegador, abra `cnn_cancer_mama.ipynb` e execute as células em
-ordem com **Run All**. Também é possível usar a extensão Jupyter do VS Code,
-selecionando o kernel `.venv`.
+No navegador, abra `data/cnn_cancer_de_mama/cnn_cancer_mama.ipynb` e execute
+as células em ordem com **Run All**. Também é possível usar a extensão Jupyter
+do VS Code, selecionando o kernel `.venv`.
 
 O notebook verifica a presença dos dados, associa os recortes JPEG aos CSVs por
 meio de `dicom_info.csv`, mostra estatísticas e amostras e treina uma CNN
@@ -73,11 +76,21 @@ notebook. Em CPU, o treinamento pode levar alguns minutos.
 
 Ao final, depois de executar o treinamento, a seção interativa permite enviar
 um recorte de lesão JPEG, PNG ou BMP e visualizar a saída experimental da CNN.
-O modelo foi treinado com recortes da lesão: ele não localiza uma lesão em uma
-mamografia completa. A imagem é processada pelo Jupyter local; o resultado não
-é um diagnóstico nem deve orientar uma decisão médica. Para instalar o novo
-componente interativo em um ambiente já criado, execute
-`python -m pip install -r requirements.txt` e reinicie o kernel do notebook.
+O notebook grava `results/cnn_cbis_ddsm_best.pt` (pesos) e
+`results/cnn_metadata.json` (tamanho de entrada e limiar selecionado na
+validação). A página web do projeto também usa esses arquivos para classificar
+imagens no endpoint `POST /api/predict-image`; inicie-a com `python web.py`
+depois de gerar os artefatos. Se atualizar as dependências em um ambiente já
+criado, execute
+`python -m pip install -r data/cnn_cancer_de_mama/cnn_requirements.txt` e
+reinicie o kernel do notebook.
+
+O arquivo `.pt` contém pesos do modelo, não é um executável Windows. O servidor
+Python do projeto carrega esses pesos junto à arquitetura definida no backend.
+
+O modelo foi treinado com recortes de lesão: ele não localiza uma lesão em uma
+mamografia completa. A imagem é processada localmente pela aplicação; o
+resultado não é um diagnóstico nem deve orientar uma decisão médica.
 Se o kernel selecionado não tiver `ipywidgets`, a célula final permite informar
 o caminho de um recorte de imagem; para habilitar o seletor visual, instale
 `ipywidgets` no mesmo ambiente Python usado pelo kernel e reinicie-o.

@@ -14,7 +14,7 @@
 
 # Classificação de câncer de mama
 
-Projeto acadêmico de classificação binária com a base de câncer de mama do Tech Challenge. O programa compara Regressão Logística, SVM e Árvore de Decisão. A CNN será desenvolvida separadamente em um notebook e não faz parte da execução deste projeto.
+Projeto acadêmico de classificação de câncer de mama com dados tabulares e imagens. O fluxo tabular compara Regressão Logística, SVM e Árvore de Decisão; o extra de visão computacional usa uma CNN treinada com recortes do CBIS-DDSM.
 
 ## Tema e dados
 
@@ -105,6 +105,48 @@ python web.py
 Abra `http://127.0.0.1:8000` no navegador. A página permite enviar um CSV, visualizar a classificação estimada de cada linha, ordenar benignos ou malignos primeiro ou priorizar registros mais próximos do limite de decisão, e baixar um CSV de exemplo. A planilha deve ter as 30 colunas numéricas com os mesmos nomes usados na base; `id` e `diagnosis` são opcionais e ignorados. São aceitos arquivos de até 5 MB e 2.000 registros. A ordenação por proximidade não representa probabilidade: para o SVM, o score é uma medida de decisão, não um percentual de certeza.
 
 A API também disponibiliza a documentação interativa em `http://127.0.0.1:8000/docs`. O endpoint `POST /api/predict` recebe o arquivo no campo `file`; `GET /api/health` informa se o artefato do modelo está disponível. A interface mostra a probabilidade estimada para as classes benigna e maligna. A ordenação por proximidade de 50% usa a probabilidade estimada de malignidade; esses valores não são medidas de precisão ou certeza clínica. Após atualizar o código, execute `python main.py` novamente para exportar um modelo com estimativas de probabilidade antes de iniciar a API.
+
+## Extra: classificação de recortes de imagem com CNN
+
+A mesma página também permite enviar um recorte mamográfico JPEG, PNG ou BMP
+para a CNN. Diferentemente do CSV, que recebe 30 medidas numéricas, a CNN usa
+recortes de lesões do CBIS-DDSM em escala de cinza; ela não localiza lesões em
+mamografias completas.
+
+O notebook não gera um `.exe`: ele exporta os pesos treinados (`.pt`) e o
+limiar (`.json`). O backend Python da aplicação carrega esses arquivos quando
+`web.py` está em execução e recebe a imagem enviada pela página.
+
+Para treinar e habilitar a classificação por imagem:
+
+1. Baixe o dataset CBIS-DDSM indicado em `data/cnn_cancer_de_mama/CNN_README.md`
+   e organize os CSVs e JPEGs na pasta `cancer_de_mama_imagens/` na raiz do
+   projeto, conforme a estrutura desse guia.
+2. No ambiente virtual, instale o PyTorch CPU e as dependências do notebook:
+
+   ```powershell
+   python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+   python -m pip install -r data\cnn_cancer_de_mama\cnn_requirements.txt
+   ```
+
+3. Execute todas as células, em ordem, de
+   `data/cnn_cancer_de_mama/cnn_cancer_mama.ipynb`. O treinamento salva
+   `results/cnn_cbis_ddsm_best.pt` (pesos da CNN, não um executável) e
+   `results/cnn_metadata.json` (tamanho de entrada e limiar escolhido na
+   validação). São necessários esses dois arquivos para a previsão.
+4. Inicie a aplicação com `python web.py`, abra `http://127.0.0.1:8000` e
+   use **Analisar recorte de imagem com CNN**. Para testar a API diretamente,
+   envie uma imagem no campo `file` para `POST /api/predict-image`.
+
+No Docker, reconstrua a imagem com `docker build -t cancer-mama .` para incluir
+as dependências CPU da CNN. Monte o diretório `results` como no fluxo Docker
+acima; o notebook deve ter sido executado no host para gerar os pesos e os
+metadados.
+
+As imagens devem ser recortes de lesões semelhantes às usadas no treinamento.
+O score da CNN não é calibrado como risco clínico. Todo resultado é
+experimental, não é diagnóstico e não deve orientar triagem, alta ou decisões
+de saúde.
 
 Para executar a interface com Docker, primeiro monte o modelo no diretório local `results`, depois inicie o servidor:
 
