@@ -76,11 +76,14 @@ notebook. Em CPU, o treinamento pode levar alguns minutos.
 
 Ao final, depois de executar o treinamento, a seção interativa permite enviar
 um recorte de lesão JPEG, PNG ou BMP e visualizar a saída experimental da CNN.
-O notebook grava `results/cnn_cbis_ddsm_best.pt` (pesos) e
-`results/cnn_metadata.json` (tamanho de entrada e limiar selecionado na
-validação). A página web do projeto também usa esses arquivos para classificar
+Os resultados de avaliação, gráficos e tabelas ficam em `results_cnn/`, na
+raiz do projeto; essa pasta é ignorada pelo Git. Os arquivos necessários para
+inferência são salvos em `executaveis_cnn/cnn_cbis_ddsm_best.pt` (pesos) e
+`executaveis_cnn/cnn_metadata.json` (tamanho de entrada e limiar selecionado
+na validação). Esses arquivos podem ser versionados e não incluem as imagens
+de treinamento. A página web do projeto usa os artefatos para classificar
 imagens no endpoint `POST /api/predict-image`; inicie-a com `python web.py`
-depois de gerar os artefatos. Se atualizar as dependências em um ambiente já
+depois de gerar os arquivos. Se atualizar as dependências em um ambiente já
 criado, execute
 `python -m pip install -r data/cnn_cancer_de_mama/cnn_requirements.txt` e
 reinicie o kernel do notebook.
@@ -112,9 +115,10 @@ o caminho de um recorte de imagem; para habilitar o seletor visual, instale
 
 ## Resultados
 
-Após executar o notebook, os artefatos são gravados automaticamente em
-`../../results`, incluindo métricas, pesos do melhor modelo, rastreamento dos
-conjuntos, histórico de treinamento e gráficos. A figura
+Após executar o notebook, os artefatos de avaliação são gravados em
+`results_cnn/`, incluindo métricas, rastreamento dos conjuntos, histórico de
+treinamento e gráficos; essa pasta não é versionada. Os pesos e metadados para
+uso no site ficam separadamente em `executaveis_cnn/`. A figura
 `distribuicao_patologias.png` compara as contagens de registros benignos,
 benignos sem retorno e malignos no total e por conjunto oficial; essas contagens
 não representam pacientes únicos. O notebook também oferece o envio interativo

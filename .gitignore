@@ -19,6 +19,7 @@ ENV/
 # Artefatos gerados pelo projeto
 models/*.joblib
 results/
+results_cnn/
 
 # Distribuição / empacotamento
 build/

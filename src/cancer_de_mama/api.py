@@ -11,8 +11,8 @@ from src.cancer_de_mama.prediction.breast_cancer_predictor import BreastCancerPr
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 MODEL_PATH = PROJECT_ROOT / "results" / "breast_cancer_model.joblib"
-CNN_MODEL_PATH = PROJECT_ROOT / "results" / "cnn_cbis_ddsm_best.pt"
-CNN_METADATA_PATH = PROJECT_ROOT / "results" / "cnn_metadata.json"
+CNN_MODEL_PATH = PROJECT_ROOT / "executaveis_cnn" / "cnn_cbis_ddsm_best.pt"
+CNN_METADATA_PATH = PROJECT_ROOT / "executaveis_cnn" / "cnn_metadata.json"
 DATASET_PATH = PROJECT_ROOT / "data" / "breast_cancer.csv"
 WEB_PAGE = Path(__file__).parent / "web" / "index.html"
 MAX_UPLOAD_BYTES = 5 * 1024 * 1024

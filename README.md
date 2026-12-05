@@ -131,17 +131,28 @@ Para treinar e habilitar a classificação por imagem:
 
 3. Execute todas as células, em ordem, de
    `data/cnn_cancer_de_mama/cnn_cancer_mama.ipynb`. O treinamento salva
-   `results/cnn_cbis_ddsm_best.pt` (pesos da CNN, não um executável) e
-   `results/cnn_metadata.json` (tamanho de entrada e limiar escolhido na
-   validação). São necessários esses dois arquivos para a previsão.
+   `executaveis_cnn/cnn_cbis_ddsm_best.pt` (pesos da CNN, não um executável)
+   e `executaveis_cnn/cnn_metadata.json` (tamanho de entrada e limiar
+   escolhido na validação). Esses dois arquivos são os necessários para
+   inferência e podem ser enviados ao Git. Métricas, gráficos e outros
+   resultados de treinamento ficam em `results_cnn/`, que é ignorada pelo Git.
+   `executaveis_cnn/` contém os artefatos do modelo, não um programa `.exe`;
+   em uma máquina nova, ainda é necessário ter Python, instalar as
+   dependências e iniciar `python web.py`.
 4. Inicie a aplicação com `python web.py`, abra `http://127.0.0.1:8000` e
    use **Analisar recorte de imagem com CNN**. Para testar a API diretamente,
    envie uma imagem no campo `file` para `POST /api/predict-image`.
 
 No Docker, reconstrua a imagem com `docker build -t cancer-mama .` para incluir
-as dependências CPU da CNN. Monte o diretório `results` como no fluxo Docker
-acima; o notebook deve ter sido executado no host para gerar os pesos e os
-metadados.
+as dependências CPU da CNN. Os arquivos versionados em `executaveis_cnn/` são
+copiados para a imagem:
+
+```powershell
+docker build -t cancer-mama .
+docker run --rm -p 8000:8000 cancer-mama python web.py --host 0.0.0.0
+```
+
+O notebook deve ter sido executado antes para gerar os pesos e metadados.
 
 As imagens devem ser recortes de lesões semelhantes às usadas no treinamento.
 O score da CNN não é calibrado como risco clínico. Todo resultado é
