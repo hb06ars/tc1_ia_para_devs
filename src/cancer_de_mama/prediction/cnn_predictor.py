@@ -6,6 +6,7 @@ import numpy as np
 import torch
 from PIL import Image
 from torch import nn
+from torchvision import models, transforms
 
 
 class BreastCancerCNN(nn.Module):
@@ -35,6 +36,16 @@ class BreastCancerCNN(nn.Module):
         return self.classifier(self.features(inputs)).squeeze(1)
 
 
+class BreastCancerResNet18(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.backbone = models.resnet18(weights=None)
+        self.backbone.fc = nn.Linear(self.backbone.fc.in_features, 1)
+
+    def forward(self, inputs):
+        return self.backbone(inputs).squeeze(1)
+
+
 class BreastCancerCNNPredictor:
     """Loads CNN weights and classifies one cropped mammogram image."""
 
@@ -43,7 +54,7 @@ class BreastCancerCNNPredictor:
     def __init__(self, model_path, metadata_path):
         model_path = Path(model_path)
         metadata_path = Path(metadata_path)
-        if not model_path.is_file() or not metadata_path.is_file():
+        if not metadata_path.is_file():
             raise FileNotFoundError(
                 "Modelo CNN não encontrado. Execute todas as células do notebook "
                 "data/cnn_cancer_de_mama/cnn_cancer_mama.ipynb."
@@ -51,6 +62,13 @@ class BreastCancerCNNPredictor:
 
         with metadata_path.open(encoding="utf-8") as file:
             metadata = json.load(file)
+        model_file = metadata.get("model_file", model_path.name)
+        if not isinstance(model_file, str) or Path(model_file).name != model_file:
+            raise ValueError("O arquivo de pesos indicado nos metadados é inválido.")
+        model_path = metadata_path.parent / model_file
+        if not model_path.is_file():
+            raise FileNotFoundError(f"Pesos do modelo CNN não encontrados: {model_path}")
+
         self.threshold = float(metadata["decision_threshold"])
         self.image_size = int(metadata["image_size"])
         if not 0 <= self.threshold <= 1 or self.image_size <= 0:
@@ -59,7 +77,37 @@ class BreastCancerCNNPredictor:
         if self.threshold_unit != "lesion":
             raise ValueError("O limiar salvo não corresponde à classificação de uma imagem por vez.")
 
-        self.model = BreastCancerCNN()
+        self.model_architecture = metadata.get("model_architecture", "cnn_from_scratch")
+        if self.model_architecture == "resnet18_transfer":
+            mean = metadata.get("normalization_mean", [0.485, 0.456, 0.406])
+            std = metadata.get("normalization_std", [0.229, 0.224, 0.225])
+            if (
+                len(mean) != 3
+                or len(std) != 3
+                or any(float(value) <= 0 for value in std)
+            ):
+                raise ValueError("Normalização da ResNet18 inválida nos metadados.")
+            self.image_transform = transforms.Compose(
+                [
+                    transforms.Resize(
+                        (self.image_size, self.image_size),
+                        interpolation=transforms.InterpolationMode.BILINEAR,
+                    ),
+                    transforms.ToTensor(),
+                    transforms.Normalize(
+                        mean=tuple(float(value) for value in mean),
+                        std=tuple(float(value) for value in std),
+                    ),
+                ]
+            )
+            self.model = BreastCancerResNet18()
+        elif self.model_architecture == "cnn_from_scratch":
+            self.image_transform = None
+            self.model = BreastCancerCNN()
+        else:
+            raise ValueError(
+                f"Arquitetura CNN não suportada: {self.model_architecture}"
+            )
         self.model.load_state_dict(
             torch.load(model_path, map_location="cpu", weights_only=True)
         )
@@ -72,14 +120,19 @@ class BreastCancerCNNPredictor:
                     raise ValueError("Envie uma imagem JPEG, PNG ou BMP válida.")
                 if source.width * source.height > 50_000_000:
                     raise ValueError("A imagem excede o limite de resolução permitido.")
-                image = source.convert("L").resize(
-                    (self.image_size, self.image_size), Image.Resampling.BILINEAR
-                )
-                image_array = np.asarray(image, dtype=np.float32).copy() / 255.0
+                if self.model_architecture == "resnet18_transfer":
+                    image = source.convert("L").convert("RGB")
+                    image_tensor = self.image_transform(image)
+                else:
+                    image = source.convert("L").resize(
+                        (self.image_size, self.image_size), Image.Resampling.BILINEAR
+                    )
+                    image_array = np.asarray(image, dtype=np.float32).copy() / 255.0
+                    image_tensor = torch.from_numpy(image_array).unsqueeze(0)
         except Image.DecompressionBombError as error:
             raise ValueError("A imagem excede o limite de resolução permitido.") from error
 
-        image_tensor = torch.from_numpy(image_array).unsqueeze(0).unsqueeze(0)
+        image_tensor = image_tensor.unsqueeze(0)
         with torch.inference_mode():
             score_malignant = float(
                 torch.sigmoid(self.model(image_tensor)).item()

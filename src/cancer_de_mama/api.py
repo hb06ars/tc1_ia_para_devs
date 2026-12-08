@@ -1,3 +1,4 @@
+import json
 from functools import lru_cache
 from io import BytesIO
 from pathlib import Path
@@ -45,6 +46,17 @@ def get_cnn_predictor():
     return BreastCancerCNNPredictor(CNN_MODEL_PATH, CNN_METADATA_PATH)
 
 
+def cnn_artifacts_available():
+    if not CNN_METADATA_PATH.is_file():
+        return False
+    with CNN_METADATA_PATH.open(encoding="utf-8") as file:
+        metadata = json.load(file)
+    model_file = metadata.get("model_file", CNN_MODEL_PATH.name)
+    if not isinstance(model_file, str) or Path(model_file).name != model_file:
+        return False
+    return (CNN_METADATA_PATH.parent / model_file).is_file()
+
+
 @app.get("/", include_in_schema=False)
 def home():
     return FileResponse(WEB_PAGE)
@@ -55,7 +67,7 @@ def health():
     return {
         "status": "ok",
         "model_available": MODEL_PATH.is_file(),
-        "cnn_model_available": CNN_MODEL_PATH.is_file() and CNN_METADATA_PATH.is_file(),
+        "cnn_model_available": cnn_artifacts_available(),
     }
 
 

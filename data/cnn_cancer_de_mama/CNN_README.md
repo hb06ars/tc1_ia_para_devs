@@ -68,19 +68,21 @@ as células em ordem com **Run All**. Também é possível usar a extensão Jupy
 do VS Code, selecionando o kernel `.venv`.
 
 O notebook verifica a presença dos dados, associa os recortes JPEG aos CSVs por
-meio de `dicom_info.csv`, mostra estatísticas e amostras e treina uma CNN
-PyTorch. O treino é feito do zero, sem baixar pesos pré-treinados. As
-configurações de tamanho da imagem, batch, épocas, paciência da parada
-antecipada e especificidade mínima para escolha do limiar estão no início do
-notebook. Em CPU, o treinamento pode levar alguns minutos.
+meio de `dicom_info.csv`, mostra estatísticas e amostras e treina uma ResNet18
+PyTorch pré-treinada no ImageNet. A primeira execução pode baixar os pesos
+pré-treinados. A configuração de tamanho da imagem, batch, épocas, paciência da
+parada antecipada e sensibilidade mínima para escolha do limiar está no início
+do notebook. Em CPU, o treinamento pode levar vários minutos.
 
 Ao final, depois de executar o treinamento, a seção interativa permite enviar
 um recorte de lesão JPEG, PNG ou BMP e visualizar a saída experimental da CNN.
 Os resultados de avaliação, gráficos e tabelas ficam em `results_cnn/`, na
 raiz do projeto; essa pasta é ignorada pelo Git. Os arquivos necessários para
-inferência são salvos em `executaveis_cnn/cnn_cbis_ddsm_best.pt` (pesos) e
-`executaveis_cnn/cnn_metadata.json` (tamanho de entrada e limiar selecionado
-na validação). Esses arquivos podem ser versionados e não incluem as imagens
+inferência são salvos em `executaveis_cnn/cnn_resnet18_transfer.pt` (pesos) e
+`executaveis_cnn/cnn_metadata.json` (arquitetura, nome do arquivo, normalização,
+tamanho de entrada e limiar selecionado na validação). O backend lê a arquitetura
+e o arquivo indicados nos metadados para carregar a ResNet18 e aplicar o mesmo
+pré-processamento. Esses arquivos podem ser versionados e não incluem as imagens
 de treinamento. A página web do projeto usa os artefatos para classificar
 imagens no endpoint `POST /api/predict-image`; inicie-a com `python web.py`
 depois de gerar os arquivos. Se atualizar as dependências em um ambiente já
@@ -90,6 +92,8 @@ reinicie o kernel do notebook.
 
 O arquivo `.pt` contém pesos do modelo, não é um executável Windows. O servidor
 Python do projeto carrega esses pesos junto à arquitetura definida no backend.
+Reinicie o servidor web após treinar um novo modelo para que a aplicação, que
+mantém o preditor em cache, carregue os novos artefatos.
 
 O modelo foi treinado com recortes de lesão: ele não localiza uma lesão em uma
 mamografia completa. A imagem é processada localmente pela aplicação; o
@@ -102,8 +106,9 @@ o caminho de um recorte de imagem; para habilitar o seletor visual, instale
 
 - `MALIGNANT` é a classe positiva; `BENIGN` e `BENIGN_WITHOUT_CALLBACK` são
   agrupadas como benignas.
-- O modelo usa recortes da lesão, redimensionados para 160 × 160 em escala de
-  cinza; as máscaras ROI não são usadas como entrada.
+- O modelo usa recortes da lesão, redimensionados para 224 × 224; a imagem em
+  tons de cinza é replicada em três canais e normalizada com as estatísticas do
+  ImageNet. As máscaras ROI não são usadas como entrada.
 - Os testes oficiais de massas e calcificações são preservados para avaliação
   final. Pacientes que aparecem em qualquer teste oficial são removidos do
   treino. O conjunto de validação é separado do treino por paciente.
@@ -128,14 +133,17 @@ de uma imagem após o treino. A pasta é criada pelo notebook.
 Os resultados são experimentais e não devem ser interpretados como validação
 clínica.
 
-Com sensibilidade mínima de 95%, a validação atual detectou 166 de 174 lesões
-malignas (95,4%) e classificou 47 de 229 benignas corretamente (20,5% de
-especificidade); o VPN foi 47/55 (85,5%). Com esse limiar, no teste já
-consultado durante o desenvolvimento, detectou 254 de 276 malignas (92,0%) e
-classificou corretamente 72 de 428 benignas (16,8%), com 22 falsos negativos e
-356 falsos positivos; o VPN foi 72/94 (76,6%). Como o teste já foi consultado
-durante o desenvolvimento, esses números são exploratórios, não uma avaliação
-independente nem garantia para novos casos.
+Na execução registrada, a melhor época foi a 9 (AUROC de validação 0,7789).
+O limiar 0,0301 atingiu sensibilidade 0,954 e especificidade 0,183 na
+validação. No teste já consultado durante o desenvolvimento, por lesão, a
+sensibilidade foi 0,975 (269/276; 7 falsos negativos), especificidade 0,161
+(69/428; 359 falsos positivos) e AUROC 0,738. Por paciente, usando máximo
+score entre seus recortes, a sensibilidade foi 0,987 (148/150; 2 falsos
+negativos), especificidade 0,045 (9/199; 190 falsos positivos) e AUROC 0,718.
+A ordenação melhorou frente à execução anterior da CNN do zero no mesmo split,
+mas o limiar favorece sensibilidade e mantém muitos falsos positivos. Como o
+teste já foi consultado durante o desenvolvimento, estes números são
+exploratórios, não uma avaliação independente nem garantia para novos casos.
 
 ## Referência
 
