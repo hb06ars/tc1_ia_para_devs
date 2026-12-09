@@ -1,7 +1,7 @@
 {
-  "model_architecture": "resnet18_transfer",
-  "model_file": "cnn_resnet18_transfer.pt",
-  "decision_threshold": 0.030140092596411705,
+  "model_architecture": "densenet121_transfer",
+  "model_file": "cnn_densenet121_transfer.pt",
+  "decision_threshold": 0.2679608464241028,
   "image_size": 224,
   "threshold_unit": "lesion",
   "normalization_mean": [
@@ -15,8 +15,8 @@
     0.225
   ],
   "validation_sensitivity_target": 0.95,
-  "validation_benign_predictions": 50,
+  "validation_benign_predictions": 73,
   "validation_sensitivity": 0.9540229885057471,
-  "validation_specificity": 0.18340611353711792,
-  "validation_npv": 0.84
+  "validation_specificity": 0.2838427947598253,
+  "validation_npv": 0.8904109589041096
 }

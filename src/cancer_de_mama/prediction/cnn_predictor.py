@@ -46,6 +46,16 @@ class BreastCancerResNet18(nn.Module):
         return self.backbone(inputs).squeeze(1)
 
 
+class BreastCancerDenseNet121(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.backbone = models.densenet121(weights=None)
+        self.backbone.classifier = nn.Linear(self.backbone.classifier.in_features, 1)
+
+    def forward(self, inputs):
+        return self.backbone(inputs).squeeze(1)
+
+
 class BreastCancerCNNPredictor:
     """Loads CNN weights and classifies one cropped mammogram image."""
 
@@ -78,7 +88,7 @@ class BreastCancerCNNPredictor:
             raise ValueError("O limiar salvo não corresponde à classificação de uma imagem por vez.")
 
         self.model_architecture = metadata.get("model_architecture", "cnn_from_scratch")
-        if self.model_architecture == "resnet18_transfer":
+        if self.model_architecture in {"resnet18_transfer", "densenet121_transfer"}:
             mean = metadata.get("normalization_mean", [0.485, 0.456, 0.406])
             std = metadata.get("normalization_std", [0.229, 0.224, 0.225])
             if (
@@ -86,7 +96,7 @@ class BreastCancerCNNPredictor:
                 or len(std) != 3
                 or any(float(value) <= 0 for value in std)
             ):
-                raise ValueError("Normalização da ResNet18 inválida nos metadados.")
+                raise ValueError("Normalização do modelo pré-treinado inválida nos metadados.")
             self.image_transform = transforms.Compose(
                 [
                     transforms.Resize(
@@ -100,7 +110,10 @@ class BreastCancerCNNPredictor:
                     ),
                 ]
             )
-            self.model = BreastCancerResNet18()
+            if self.model_architecture == "resnet18_transfer":
+                self.model = BreastCancerResNet18()
+            else:
+                self.model = BreastCancerDenseNet121()
         elif self.model_architecture == "cnn_from_scratch":
             self.image_transform = None
             self.model = BreastCancerCNN()
@@ -120,7 +133,7 @@ class BreastCancerCNNPredictor:
                     raise ValueError("Envie uma imagem JPEG, PNG ou BMP válida.")
                 if source.width * source.height > 50_000_000:
                     raise ValueError("A imagem excede o limite de resolução permitido.")
-                if self.model_architecture == "resnet18_transfer":
+                if self.model_architecture in {"resnet18_transfer", "densenet121_transfer"}:
                     image = source.convert("L").convert("RGB")
                     image_tensor = self.image_transform(image)
                 else:

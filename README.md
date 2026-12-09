@@ -131,9 +131,11 @@ Para treinar e habilitar a classificação por imagem:
 
 3. Execute todas as células, em ordem, de
    `data/cnn_cancer_de_mama/cnn_cancer_mama.ipynb`. O treinamento salva
-   `executaveis_cnn/cnn_cbis_ddsm_best.pt` (pesos da CNN, não um executável)
-   e `executaveis_cnn/cnn_metadata.json` (tamanho de entrada e limiar
-   escolhido na validação). Esses dois arquivos são os necessários para
+   `executaveis_cnn/cnn_<arquitetura>_transfer.pt` (pesos do modelo, não um
+   executável) e `executaveis_cnn/cnn_metadata.json` (arquitetura, tamanho de
+   entrada e limiar escolhido na validação). O notebook permite comparar
+   ResNet18 e DenseNet121, usando a AUROC de validação para escolher a
+   arquitetura. Esses dois arquivos são os necessários para
    inferência e podem ser enviados ao Git. Métricas, gráficos e outros
    resultados de treinamento ficam em `results_cnn/`, que é ignorada pelo Git.
    `executaveis_cnn/` contém os artefatos do modelo, não um programa `.exe`;
@@ -151,11 +153,15 @@ de chance de acerto numa previsão benigna: o VPN observado na validação foi
 47/55 (85,5%). O score da rede não é uma probabilidade calibrada, e as métricas
 da validação não garantem o desempenho em novos dados.
 
-Com o limiar selecionado na validação, no teste já consultado durante o
-desenvolvimento foram detectadas 254 de 276 lesões malignas (92,0%), e 72 de
-428 benignas foram classificadas corretamente (16,8%); 22 malignas foram
-classificadas como benignas. O VPN neste teste foi 72/94 (76,6%). Esses números
-são exploratórios, não uma avaliação final independente.
+Na execução registrada com ResNet18, o limiar selecionado na validação detectou
+269 de 276 lesões malignas (97,5%) e classificou corretamente 69 de 428
+benignas (16,1%); 7 malignas ficaram abaixo do limiar. A AUROC por lesão foi
+0,738. O teste já foi consultado durante o desenvolvimento, então esses números
+são exploratórios, não uma avaliação final independente. A quantidade de
+recortes não é o único fator: o conjunto registrado tem 2.376 recortes de
+treino, mas apenas 1.034 pacientes. Recortes do mesmo paciente são
+correlacionados; por isso a comparação com DenseNet121 deve manter a divisão
+por paciente e priorizar a AUROC de validação.
 
 No Docker, reconstrua a imagem com `docker build -t cancer-mama .` para incluir
 as dependências CPU da CNN. Os arquivos versionados em `executaveis_cnn/` são

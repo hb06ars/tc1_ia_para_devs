@@ -68,23 +68,26 @@ as células em ordem com **Run All**. Também é possível usar a extensão Jupy
 do VS Code, selecionando o kernel `.venv`.
 
 O notebook verifica a presença dos dados, associa os recortes JPEG aos CSVs por
-meio de `dicom_info.csv`, mostra estatísticas e amostras e treina uma ResNet18
-PyTorch pré-treinada no ImageNet. A primeira execução pode baixar os pesos
-pré-treinados. A configuração de tamanho da imagem, batch, épocas, paciência da
-parada antecipada e sensibilidade mínima para escolha do limiar está no início
-do notebook. Em CPU, o treinamento pode levar vários minutos.
+meio de `dicom_info.csv`, mostra estatísticas e amostras e permite testar
+ResNet18 ou DenseNet121 pré-treinadas no ImageNet. A configuração
+`MODEL_ARCHITECTURE` no início do notebook seleciona a arquitetura; o padrão
+para o novo experimento é `densenet121_transfer`. Para uma comparação justa,
+mantenha a mesma divisão por paciente, reinicie o kernel antes de cada execução
+e use a AUROC de validação como critério principal, sem escolher o modelo pelo
+teste. A primeira execução pode baixar
+os pesos pré-treinados. Em CPU, o treinamento pode levar vários minutos.
 
 Ao final, depois de executar o treinamento, a seção interativa permite enviar
 um recorte de lesão JPEG, PNG ou BMP e visualizar a saída experimental da CNN.
 Os resultados de avaliação, gráficos e tabelas ficam em `results_cnn/`, na
 raiz do projeto; essa pasta é ignorada pelo Git. Os arquivos necessários para
-inferência são salvos em `executaveis_cnn/cnn_resnet18_transfer.pt` (pesos) e
+inferência são salvos em `executaveis_cnn/cnn_<arquitetura>_transfer.pt` (pesos) e
 `executaveis_cnn/cnn_metadata.json` (arquitetura, nome do arquivo, normalização,
-tamanho de entrada e limiar selecionado na validação). O backend lê a arquitetura
-e o arquivo indicados nos metadados para carregar a ResNet18 e aplicar o mesmo
-pré-processamento. Esses arquivos podem ser versionados e não incluem as imagens
-de treinamento. A página web do projeto usa os artefatos para classificar
-imagens no endpoint `POST /api/predict-image`; inicie-a com `python web.py`
+tamanho de entrada e limiar selecionado na validação). O backend lê a
+arquitetura e o arquivo indicados nos metadados para carregar o modelo e aplicar
+o mesmo pré-processamento. Esses arquivos podem ser versionados e não incluem
+as imagens de treinamento. A página web do projeto usa os artefatos para
+classificar imagens no endpoint `POST /api/predict-image`; inicie-a com `python web.py`
 depois de gerar os arquivos. Se atualizar as dependências em um ambiente já
 criado, execute
 `python -m pip install -r data/cnn_cancer_de_mama/cnn_requirements.txt` e
@@ -133,7 +136,17 @@ de uma imagem após o treino. A pasta é criada pelo notebook.
 Os resultados são experimentais e não devem ser interpretados como validação
 clínica.
 
-Na execução registrada, a melhor época foi a 9 (AUROC de validação 0,7789).
+Na divisão registrada, há 2.376 recortes de treino de 1.034 pacientes, 403
+recortes de validação de 183 pacientes e 704 recortes de teste de 349 pacientes.
+Portanto, não são apenas algumas dezenas de imagens, mas o conjunto de treino
+continua relativamente pequeno em número de pacientes para ajustar redes
+profundas. Recortes do mesmo paciente também são correlacionados e não equivalem
+a novos pacientes independentes.
+
+Os resultados registrados abaixo são da execução anterior com ResNet18; eles
+servem como referência para comparar a DenseNet121 pela AUROC de validação, não
+como garantia de que outra arquitetura terá melhor resultado. Na execução
+registrada, a melhor época foi a 9 (AUROC de validação 0,7789).
 O limiar 0,0301 atingiu sensibilidade 0,954 e especificidade 0,183 na
 validação. No teste já consultado durante o desenvolvimento, por lesão, a
 sensibilidade foi 0,975 (269/276; 7 falsos negativos), especificidade 0,161
