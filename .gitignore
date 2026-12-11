@@ -20,7 +20,7 @@ ENV/
 models/*.joblib
 results/
 results_cnn/
-data/cnn_cancer_de_mama/cancer_de_mama_imagens/
+data/cnn_cancer_de_mama/cancer_de_mama_imagens/BreaKHis_v1
 
 # Distribuição / empacotamento
 build/
