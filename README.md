@@ -108,6 +108,13 @@ A API também disponibiliza a documentação interativa em `http://127.0.0.1:800
 
 ## Extra: classificação de imagens histopatológicas com CNN
 
+Documentação detalhada em `data/cnn_cancer_de_mama/CNN_README.md`. 
+O notebook `data/cnn_cancer_de_mama/cnn_cancer_de_mama.ipynb` treina um modelo MobileNetV2 com transfer learning para classificar imagens histopatológicas do BreaKHis. 
+Ele gera métricas, gráficos e artefatos de inferência, incluindo o modelo Keras e metadados. 
+A API web (`python web.py`) carrega esses artefatos para disponibilizar `POST /api/predict-image`. 
+Reinicie o servidor após gerar novos artefatos; sem o modelo `.keras`, o endpoint de imagem não está disponível. 
+O Docker instala TensorFlow e copia os artefatos da pasta `executaveis_cnn/`, portanto reconstrua a imagem após treinar o modelo.
+
 A página web também aceita imagens JPEG, PNG ou BMP do conjunto histopatológico
 BreaKHis. O modelo MobileNetV2 recebe uma imagem de tecido em RGB; ele não
 analisa mamografias nem deve ser usado em imagens de outros tipos de exame.
@@ -227,6 +234,16 @@ Se a ativação do ambiente virtual estiver bloqueada no PowerShell, use o inter
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe main.py
 ```
+
+**Observação sobre imagens na API:** para testar imagens com a CNN localmente,
+execute o treinamento conforme a etapa **Instalação e execução no Windows** da
+documentação `data/cnn_cancer_de_mama/CNN_README.md`. O treinamento gera
+`executaveis_cnn\breakhis_mobilenetv2.keras`, o modelo que a API usa para
+classificar as imagens. Extraia o conjunto para
+`data\cnn_cancer_de_mama\cancer_de_mama_imagens\BreaKHis_v1\BreaKHis_v1`;
+os dados não estão incluídos no repositório por ocuparem mais de 6 GB e podem
+ser baixados em
+[BreaKHis no Kaggle](https://www.kaggle.com/datasets/ambarish/breakhis/data).
 
 ## Execução com Docker
 

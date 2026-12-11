@@ -2,7 +2,7 @@
 
 Este experimento acadêmico usa MobileNetV2 com transfer learning para
 classificar imagens histopatológicas do BreaKHis como benignas ou malignas. O
-notebook é `cnn_cancer_de_mama.ipynb`; não é o fluxo anterior do CBIS-DDSM.
+notebook é `cnn_cancer_de_mama.ipynb`.
 
 > **Aviso:** este projeto é exclusivamente educacional e experimental. Não é
 > dispositivo médico e não deve ser usado para diagnóstico, triagem, alta ou
