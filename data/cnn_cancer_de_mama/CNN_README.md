@@ -72,6 +72,40 @@ instale uma compilação de TensorFlow compatível com seu ambiente.
 - As métricas são calculadas por imagem; o notebook também agrupa as
   previsões de teste por paciente usando a média dos scores.
 
+## Parecer sobre a quantidade de dados e a validação
+
+O BreaKHis desta execução contém 7.909 imagens, mas elas pertencem a 81
+pacientes. A divisão usada pelo notebook tem 5.491 imagens de treino de 56
+pacientes, 1.072 imagens de validação de 12 pacientes e 1.346 imagens de teste
+de 13 pacientes. Portanto, há milhares de imagens, mas um número bem menor de
+unidades independentes: imagens e ampliações da mesma paciente podem ser
+correlacionadas. A partição de teste tem apenas 4 pacientes benignas e 9
+malignas, então as métricas, especialmente a especificidade, podem variar
+bastante com poucos erros.
+
+Na execução registrada, o limiar foi 0,5471 e maximizou o F1-score na
+validação. Aplicado ao teste, resultou em 888 verdadeiros positivos, 111 falsos
+negativos, 99 verdadeiros negativos e 248 falsos positivos, no nível de
+imagem. Esse é um resultado exploratório desta divisão, não uma medida
+confiável de desempenho em novas populações. Alterar o limiar muda o equilíbrio
+entre falsos positivos e falsos negativos; escolhê-lo na validação não
+acrescenta dados nem torna a avaliação independente.
+
+Não é necessário um dataset de 100 GB para fazer uma validação útil. É mais
+importante ter rótulos confiáveis e pacientes suficientes, mantidos separados
+entre treino, validação e teste; um conjunto externo de pacientes ou uma
+validação cruzada agrupada por paciente pode ajudar a estimar melhor a
+variabilidade. O arquivo `Folds.csv` do BreaKHis é usado neste notebook para
+listar as imagens, não como a divisão final: a partição é recriada por
+paciente.
+
+As 20 imagens benignas e 20 malignas selecionadas como amostra a partir das
+primeiras imagens ordenadas do dataset não formam um teste independente: elas
+pertencem a pacientes que já aparecem no treino desta execução. Não use essas
+40 imagens para estimar generalização. Uma avaliação independente requer
+pacientes que não tenham contribuído para treinamento ou seleção do limiar,
+idealmente de uma fonte ou instituição externa.
+
 O notebook exporta os artefatos de inferência para `executaveis_cnn/` na raiz
 do projeto:
 
