@@ -21,9 +21,6 @@ models/*.joblib
 results/
 results_cnn/
 
-# Manter executável:
-!results/breast_cancer_model.joblib
-
 # Imagens não devem ser ignoradas
 data/cnn_cancer_de_mama/cancer_de_mama_imagens/BreaKHis_v1
 

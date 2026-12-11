@@ -12,6 +12,27 @@
 | José Henrique Siqueira Brandão | RM379302 |
 | Ricardo dos Reis Xavier Santana | RM379133 |
 
+## Inicialização rápida (Windows)
+
+Com o Python 3.12 instalado, abra o PowerShell na pasta do projeto e copie e
+cole os comandos abaixo. Eles criam e ativam `.venv`, instalam as dependências
+dos dois arquivos `requirements` e iniciam a aplicação web com os modelos
+pré-treinados em `executaveis`:
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+python -m pip install -r data\cnn_cancer_de_mama\cnn_requirements.txt
+python web.py
+```
+
+Para retreinar a CNN, abra e execute
+`data\cnn_cancer_de_mama\cnn_cancer_de_mama.ipynb` conforme a documentação em
+`data\cnn_cancer_de_mama\CNN_README.md`. Para atualizar o modelo tabular,
+execute `python main.py` no ambiente virtual.
+
 # Classificação de câncer de mama
 
 Projeto acadêmico de classificação de câncer de mama com dados tabulares e imagens. O fluxo tabular compara Regressão Logística, SVM e Árvore de Decisão; o extra de visão computacional usa MobileNetV2 com transfer learning em imagens histopatológicas do BreaKHis.
@@ -76,7 +97,7 @@ O resultado foi accuracy de **95,3%**, precision maligna de **88,9%**, recall ma
 
 ## Fazer uma previsão com valores informados
 
-Ao executar `python main.py`, o modelo selecionado é exportado pela etapa `ExportBreastCancer` para `results/breast_cancer_model.joblib`. Depois, rode:
+Ao executar `python main.py`, o modelo selecionado é exportado pela etapa `ExportBreastCancer` para `executaveis`. Depois, rode:
 
 ```powershell
 python predict.py
@@ -96,7 +117,7 @@ O SVM usa a estimativa de probabilidade do scikit-learn para apresentar probabil
 
 ## Interface web para previsão de CSV
 
-Depois de gerar o modelo com `python main.py`, inicie a API e a página web:
+Com o modelo pré-treinado em `executaveis`, inicie a API e a página web:
 
 ```powershell
 python web.py
@@ -113,7 +134,7 @@ O notebook `data/cnn_cancer_de_mama/cnn_cancer_de_mama.ipynb` treina um modelo M
 Ele gera métricas, gráficos e artefatos de inferência, incluindo o modelo Keras e metadados. 
 A API web (`python web.py`) carrega esses artefatos para disponibilizar `POST /api/predict-image`. 
 Reinicie o servidor após gerar novos artefatos; sem o modelo `.keras`, o endpoint de imagem não está disponível. 
-O Docker instala TensorFlow e copia os artefatos da pasta `executaveis_cnn/`, portanto reconstrua a imagem após treinar o modelo.
+O Docker instala TensorFlow e copia os artefatos da pasta `executaveis`, portanto reconstrua a imagem após treinar o modelo.
 
 A página web também aceita imagens JPEG, PNG ou BMP do conjunto histopatológico
 BreaKHis. O modelo MobileNetV2 recebe uma imagem de tecido em RGB; ele não
@@ -135,8 +156,8 @@ Para treinar e habilitar a classificação:
 3. Abra `data/cnn_cancer_de_mama/cnn_cancer_de_mama.ipynb` no Jupyter ou VS
    Code e execute as células em ordem. A divisão de treino, validação e teste
    é feita por paciente. O notebook salva o modelo Keras
-   `executaveis_cnn/breakhis_mobilenetv2.keras` e os metadados
-   `executaveis_cnn/cnn_metadata.json`; esses são artefatos do modelo, não um
+   `executaveis/breakhis_mobilenetv2.keras` e os metadados
+   `executaveis/cnn_metadata.json`; esses são artefatos do modelo, não um
    executável `.exe`. A divisão fica em `results_cnn/split.csv`; métricas e
    gráficos são exibidos nas saídas do notebook.
 4. Inicie `python web.py`, abra `http://127.0.0.1:8000` e escolha **Imagem com
@@ -238,7 +259,7 @@ Se a ativação do ambiente virtual estiver bloqueada no PowerShell, use o inter
 **Observação sobre imagens na API:** para testar imagens com a CNN localmente,
 execute o treinamento conforme a etapa **Instalação e execução no Windows** da
 documentação `data/cnn_cancer_de_mama/CNN_README.md`. O treinamento gera
-`executaveis_cnn\breakhis_mobilenetv2.keras`, o modelo que a API usa para
+`executaveis\breakhis_mobilenetv2.keras`, o modelo que a API usa para
 classificar as imagens. Extraia o conjunto para
 `data\cnn_cancer_de_mama\cancer_de_mama_imagens\BreaKHis_v1\BreaKHis_v1`;
 os dados não estão incluídos no repositório por ocuparem mais de 6 GB e podem
@@ -264,13 +285,13 @@ O arquivo `cancer_de_mama_colab.ipynb` executa exploração, pré-processamento,
 
 ## Arquivos gerados
 
-Os resultados ficam em `results/`:
+Os resultados da análise ficam em `results/`:
 
 - `estatisticas_descritivas.csv`: estatísticas das características.
 - `matriz_correlacao.csv` e `graphics/matriz_correlacao.png`: correlações entre as colunas.
 - `metrics/comparacao_modelos_validacao_cruzada.csv`: comparação dos modelos nos cinco folds e métricas *out-of-fold*.
 - `metrics/metricas_teste.csv`: métricas finais no teste separado.
-- `breast_cancer_model.joblib`: modelo selecionado e limiar usado pelo programa `predict.py`.
+- `executaveis/breast_cancer_model.joblib`: modelo selecionado e limiar usado pela aplicação web e pelo programa `predict.py`; `python main.py` atualiza este artefato.
 - `metrics/importancia_caracteristicas.csv` e `graphics/importancia_caracteristicas.png`: importância por permutação.
 - `graphics/matriz_confusao_teste.png`, `graphics/shap_beeswarm.png` e `graphics/shap_importance.png`: visualizações da avaliação e explicabilidade.
 

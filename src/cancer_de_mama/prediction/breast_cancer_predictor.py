@@ -8,7 +8,7 @@ import pandas as pd
 class BreastCancerPredictor:
     """Carrega o modelo salvo e classifica novos registros informados pelo usuário."""
 
-    def __init__(self, model_path="results/breast_cancer_model.joblib"):
+    def __init__(self, model_path="executaveis/breast_cancer_model.joblib"):
         artifact = joblib.load(Path(model_path))
         required_keys = {"model", "model_name", "threshold", "feature_names"}
         if not isinstance(artifact, dict):

@@ -108,11 +108,11 @@ pertencem a pacientes que já aparecem no treino desta execução. Não use essa
 pacientes que não tenham contribuído para treinamento ou seleção do limiar,
 idealmente de uma fonte ou instituição externa.
 
-O notebook exporta os artefatos de inferência para `executaveis_cnn/` na raiz
+O notebook exporta os artefatos de inferência para `../../executaveis` na raiz
 do projeto:
 
 ```text
-executaveis_cnn/
+executaveis/
 ├── breakhis_mobilenetv2.keras
 └── cnn_metadata.json
 ```
@@ -127,7 +127,7 @@ artefatos são gravados em `/kaggle/working/`.
 O backend web (`python web.py`) carrega esses arquivos para disponibilizar
 `POST /api/predict-image`. Reinicie o servidor depois de gerar novos
 artefatos; sem o modelo `.keras`, o endpoint de imagem não está disponível. O
-Docker instala TensorFlow e copia os artefatos da pasta `executaveis_cnn/`,
+Docker instala TensorFlow e copia os artefatos da pasta `../../executaveis`,
 portanto reconstrua a imagem após treinar o modelo.
 
 ## Uso responsável

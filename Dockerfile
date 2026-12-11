@@ -15,6 +15,6 @@ COPY predict.py .
 COPY web.py .
 COPY src ./src
 COPY data/breast_cancer.csv ./data/breast_cancer.csv
-COPY executaveis_cnn ./executaveis_cnn
+COPY executaveis ./executaveis
 
 CMD ["python", "main.py"]

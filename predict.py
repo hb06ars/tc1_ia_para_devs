@@ -5,7 +5,7 @@ from src.cancer_de_mama.prediction.breast_cancer_predictor import BreastCancerPr
 
 
 def main():
-    model_path = Path("results/breast_cancer_model.joblib")
+    model_path = Path("executaveis/breast_cancer_model.joblib")
     predictor = BreastCancerPredictor(model_path)
 
     print("\nPrevisão experimental de câncer de mama")

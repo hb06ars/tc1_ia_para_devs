@@ -11,7 +11,7 @@ class ExportBreastCancer:
         self.output_dir = Path(
             output_dir
             if output_dir is not None
-            else training_and_evaluation.output_dir
+            else "executaveis"
         )
 
     def execute(self):
