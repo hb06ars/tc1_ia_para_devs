@@ -141,7 +141,7 @@
         </label>
         <label class="mode-option">
           <input type="radio" name="analysis-mode" value="image">
-          <span><strong>Imagem com CNN</strong><span>Envie um recorte de lesão mamográfica para análise experimental.</span></span>
+          <span><strong>Imagem com CNN</strong><span>Envie uma imagem histopatológica do BreaKHis para análise experimental.</span></span>
         </label>
       </div>
       <button class="button button-primary mode-continue" id="continue-mode" type="button" disabled>Continuar</button>
@@ -179,12 +179,12 @@
       </div>
       <div class="layout image-layout" id="image-view" hidden>
       <section class="card upload" aria-labelledby="image-upload-title">
-        <h2 id="image-upload-title">Analisar recorte de imagem com CNN</h2>
-        <p class="subtle">Envie um recorte de lesão mamográfica JPEG, PNG ou BMP. Máximo de 5 MB.</p>
+        <h2 id="image-upload-title">Analisar imagem histopatológica com CNN</h2>
+        <p class="subtle">Envie uma imagem histopatológica JPEG, PNG ou BMP. Máximo de 5 MB.</p>
         <div class="dropzone" id="image-dropzone">
           <div class="upload-icon" aria-hidden="true">⇧</div>
           <strong>Arraste uma imagem para cá</strong>
-          <p>O modelo analisa recortes de lesão, não mamografias completas.</p>
+          <p>O modelo foi treinado com imagens histopatológicas do BreaKHis, não com mamografias.</p>
           <button class="button button-secondary" id="choose-image" type="button">Selecionar imagem</button>
           <input class="file-input" id="image-input" type="file" accept=".jpg,.jpeg,.png,.bmp,image/jpeg,image/png,image/bmp">
         </div>
@@ -201,10 +201,10 @@
       </section>
       <aside class="card info">
         <h2>Sobre a CNN</h2>
-        <div class="step"><span class="number">1</span><div><strong>Treine o modelo</strong><span>Execute o notebook CNN para gerar os pesos e o limiar na pasta results.</span></div></div>
-        <div class="step"><span class="number">2</span><div><strong>Envie um recorte</strong><span>A imagem é redimensionada para 160 × 160 pixels e convertida para tons de cinza.</span></div></div>
+        <div class="step"><span class="number">1</span><div><strong>Treine o modelo</strong><span>Execute o notebook CNN para gerar o modelo Keras e o limiar em executaveis_cnn/.</span></div></div>
+        <div class="step"><span class="number">2</span><div><strong>Envie uma imagem</strong><span>A imagem é convertida para RGB, redimensionada para 128 × 128 e normalizada como no treinamento.</span></div></div>
         <div class="step"><span class="number">3</span><div><strong>Consulte a estimativa</strong><span>O score para a classe maligna não é calibrado como risco clínico.</span></div></div>
-        <div class="warning"><strong>Uso acadêmico somente.</strong> A CNN não localiza lesões em mamografias completas. Não use a saída para diagnóstico, triagem, alta ou decisões de saúde.</div>
+        <div class="warning"><strong>Uso acadêmico somente.</strong> Modelo treinado com imagens histopatológicas do BreaKHis. Não use a saída para diagnóstico, triagem, alta ou decisões de saúde.</div>
       </aside>
       </div>
       <section class="results" id="results" aria-labelledby="results-title" hidden>
@@ -438,7 +438,7 @@
         if (!response.ok) throw new Error(data.detail || "Não foi possível analisar a imagem.");
         document.getElementById("image-diagnosis").textContent = `Classe estimada: ${data.diagnosis}`;
         document.getElementById("image-probability").textContent =
-          `Score CNN para malignidade: ${data.score_malignant.toFixed(3)} · limiar de classificação: ${data.threshold.toFixed(3)} (score não calibrado como probabilidade)`;
+          `Score CNN para malignidade: ${data.score_malignant.toFixed(3)} · limiar de classificação: ${data.threshold.toFixed(3)} (não é risco clínico calibrado)`;
         imageResult.classList.add("visible");
         imageStatusBox.className = "status";
       } catch (error) {

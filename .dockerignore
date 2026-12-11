@@ -7,3 +7,5 @@ __pycache__
 *.py[cod]
 results
 *.ipynb
+data/cnn_cancer_de_mama/cancer_de_mama_imagens
+results_cnn

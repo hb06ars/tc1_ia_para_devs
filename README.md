@@ -14,7 +14,7 @@
 
 # Classificação de câncer de mama
 
-Projeto acadêmico de classificação de câncer de mama com dados tabulares e imagens. O fluxo tabular compara Regressão Logística, SVM e Árvore de Decisão; o extra de visão computacional usa uma CNN treinada com recortes do CBIS-DDSM.
+Projeto acadêmico de classificação de câncer de mama com dados tabulares e imagens. O fluxo tabular compara Regressão Logística, SVM e Árvore de Decisão; o extra de visão computacional usa MobileNetV2 com transfer learning em imagens histopatológicas do BreaKHis.
 
 ## Tema e dados
 
@@ -106,90 +106,53 @@ Abra `http://127.0.0.1:8000` no navegador. A página permite enviar um CSV, visu
 
 A API também disponibiliza a documentação interativa em `http://127.0.0.1:8000/docs`. O endpoint `POST /api/predict` recebe o arquivo no campo `file`; `GET /api/health` informa se o artefato do modelo está disponível. A interface mostra a probabilidade estimada para as classes benigna e maligna. A ordenação por proximidade de 50% usa a probabilidade estimada de malignidade; esses valores não são medidas de precisão ou certeza clínica. Após atualizar o código, execute `python main.py` novamente para exportar um modelo com estimativas de probabilidade antes de iniciar a API.
 
-## Extra: classificação de recortes de imagem com CNN
+## Extra: classificação de imagens histopatológicas com CNN
 
-A mesma página também permite enviar um recorte mamográfico JPEG, PNG ou BMP
-para a CNN. Diferentemente do CSV, que recebe 30 medidas numéricas, a CNN usa
-recortes de lesões do CBIS-DDSM em escala de cinza; ela não localiza lesões em
-mamografias completas.
+A página web também aceita imagens JPEG, PNG ou BMP do conjunto histopatológico
+BreaKHis. O modelo MobileNetV2 recebe uma imagem de tecido em RGB; ele não
+analisa mamografias nem deve ser usado em imagens de outros tipos de exame.
 
-O notebook não gera um `.exe`: ele exporta os pesos treinados (`.pt`) e o
-limiar (`.json`). O backend Python da aplicação carrega esses arquivos quando
-`web.py` está em execução e recebe a imagem enviada pela página.
+Para treinar e habilitar a classificação:
 
-Para treinar e habilitar a classificação por imagem:
-
-1. Baixe o dataset CBIS-DDSM indicado em `data/cnn_cancer_de_mama/CNN_README.md`
-   e organize os CSVs e JPEGs na pasta `cancer_de_mama_imagens/` na raiz do
-   projeto, conforme a estrutura desse guia.
-2. No ambiente virtual, instale o PyTorch CPU e as dependências do notebook:
+1. Extraia o BreaKHis para
+   `data/cnn_cancer_de_mama/cancer_de_mama_imagens/`, mantendo `Folds.csv` e a
+   estrutura de imagens original. Consulte
+   `data/cnn_cancer_de_mama/CNN_README.md`.
+2. No ambiente virtual, instale as dependências do notebook:
 
    ```powershell
-   python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
    python -m pip install -r data\cnn_cancer_de_mama\cnn_requirements.txt
    ```
 
-3. Execute todas as células, em ordem, de
-   `data/cnn_cancer_de_mama/cnn_cancer_mama.ipynb`. O treinamento salva
-   `executaveis_cnn/cnn_<arquitetura>_transfer.pt` (pesos do modelo, não um
-   executável) e `executaveis_cnn/cnn_metadata.json` (arquitetura, tamanho de
-   entrada e limiar escolhido na validação). O notebook permite comparar
-   ResNet18 e DenseNet121, usando a AUROC de validação para escolher a
-   arquitetura. Esses dois arquivos são os necessários para
-   inferência e podem ser enviados ao Git. Métricas, gráficos e outros
-   resultados de treinamento ficam em `results_cnn/`, que é ignorada pelo Git.
-   `executaveis_cnn/` contém os artefatos do modelo, não um programa `.exe`;
-   em uma máquina nova, ainda é necessário ter Python, instalar as
-   dependências e iniciar `python web.py`.
-4. Inicie a aplicação com `python web.py`, abra `http://127.0.0.1:8000` e
-   use **Analisar recorte de imagem com CNN**. Para testar a API diretamente,
-   envie uma imagem no campo `file` para `POST /api/predict-image`.
+3. Abra `data/cnn_cancer_de_mama/cnn_cancer_de_mama.ipynb` no Jupyter ou VS
+   Code e execute as células em ordem. A divisão de treino, validação e teste
+   é feita por paciente. O notebook salva o modelo Keras
+   `executaveis_cnn/breakhis_mobilenetv2.keras` e os metadados
+   `executaveis_cnn/cnn_metadata.json`; esses são artefatos do modelo, não um
+   executável `.exe`. A divisão fica em `results_cnn/split.csv`; métricas e
+   gráficos são exibidos nas saídas do notebook.
+4. Inicie `python web.py`, abra `http://127.0.0.1:8000` e escolha **Imagem com
+   CNN**. A API também recebe imagens no campo `file` em `POST
+   /api/predict-image`.
 
-Para a classificação por imagem, o notebook escolhe na validação o maior
-limiar que atinge pelo menos **95% de sensibilidade para malignidade** no nível
-de lesão. Na validação atual isso correspondeu a detectar 166 de 174 lesões
-malignas; 8 ficaram abaixo do limiar. Sensibilidade de 95% não significa 95%
-de chance de acerto numa previsão benigna: o VPN observado na validação foi
-47/55 (85,5%). O score da rede não é uma probabilidade calibrada, e as métricas
-da validação não garantem o desempenho em novos dados.
-
-Na execução registrada com ResNet18, o limiar selecionado na validação detectou
-269 de 276 lesões malignas (97,5%) e classificou corretamente 69 de 428
-benignas (16,1%); 7 malignas ficaram abaixo do limiar. A AUROC por lesão foi
-0,738. O teste já foi consultado durante o desenvolvimento, então esses números
-são exploratórios, não uma avaliação final independente. A quantidade de
-recortes não é o único fator: o conjunto registrado tem 2.376 recortes de
-treino, mas apenas 1.034 pacientes. Recortes do mesmo paciente são
-correlacionados; por isso a comparação com DenseNet121 deve manter a divisão
-por paciente e priorizar a AUROC de validação.
-
-No Docker, reconstrua a imagem com `docker build -t cancer-mama .` para incluir
-as dependências CPU da CNN. Os arquivos versionados em `executaveis_cnn/` são
-copiados para a imagem:
+O limiar de decisão é escolhido na validação pelo maior F1-score e gravado nos
+metadados junto ao tamanho de entrada e às informações de pré-processamento.
+No servidor, a imagem é convertida para RGB, redimensionada para 128 × 128 e
+normalizada com `MobileNetV2.preprocess_input`, como no notebook. A divisão
+por imagem fica em `results_cnn/split.csv`; métricas e gráficos são exibidos
+nas saídas do notebook. Após treinar um modelo novo, reinicie o servidor para
+recarregar os artefatos. Se usar Docker, reconstrua a imagem para incluir
+TensorFlow e o modelo gerado:
 
 ```powershell
 docker build -t cancer-mama .
 docker run --rm -p 8000:8000 cancer-mama python web.py --host 0.0.0.0
 ```
 
-O notebook deve ter sido executado antes para gerar os pesos e metadados.
-
-As imagens devem ser recortes de lesões semelhantes às usadas no treinamento.
-O score da CNN não é calibrado como risco clínico. Todo resultado é
-experimental, não é diagnóstico e não deve orientar triagem, alta ou decisões
-de saúde.
-
-Para executar a interface com Docker, primeiro monte o modelo no diretório local `results`, depois inicie o servidor:
-
-```powershell
-$resultsPath = (Resolve-Path .).Path + "\results"
-$resultsPath = (Resolve-Path .).Path + "\results"
-New-Item -ItemType Directory -Force -Path $resultsPath | Out-Null
-docker run --rm --mount "type=bind,source=$resultsPath,target=/app/results" cancer-mama
-docker run --rm -p 8000:8000 --mount "type=bind,source=$resultsPath,target=/app/results" cancer-mama python web.py --host 0.0.0.0
-```
-
-Abra `http://127.0.0.1:8000` no navegador. A aplicação é apenas uma demonstração acadêmica e não deve ser usada para decisões médicas.
+O BreaKHis contém múltiplas imagens por paciente; por isso, imagens da mesma
+pessoa são mantidas no mesmo conjunto. As estimativas são experimentais, não
+são probabilidades clínicas calibradas, não constituem diagnóstico e não devem
+orientar triagem, alta ou decisões de saúde.
 
 ### Gráficos desta execução
 

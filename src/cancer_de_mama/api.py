@@ -12,7 +12,7 @@ from src.cancer_de_mama.prediction.breast_cancer_predictor import BreastCancerPr
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 MODEL_PATH = PROJECT_ROOT / "results" / "breast_cancer_model.joblib"
-CNN_MODEL_PATH = PROJECT_ROOT / "executaveis_cnn" / "cnn_cbis_ddsm_best.pt"
+CNN_MODEL_PATH = PROJECT_ROOT / "executaveis_cnn" / "breakhis_mobilenetv2.keras"
 CNN_METADATA_PATH = PROJECT_ROOT / "executaveis_cnn" / "cnn_metadata.json"
 DATASET_PATH = PROJECT_ROOT / "data" / "breast_cancer.csv"
 WEB_PAGE = Path(__file__).parent / "web" / "index.html"
@@ -23,7 +23,7 @@ IGNORED_COLUMNS = {"id", "diagnosis"}
 app = FastAPI(
     title="Classificador experimental de câncer de mama",
     description=(
-        "Demonstração acadêmica para classificar registros de CSV e recortes de imagem. "
+        "Demonstração acadêmica para classificar registros de CSV e imagens histopatológicas. "
         "Não é uma ferramenta de diagnóstico."
     ),
     version="1.0.0",
@@ -215,7 +215,7 @@ async def predict_image(file: UploadFile = File(...)):
         raise HTTPException(
             status_code=503,
             detail=(
-                "Dependências da CNN ausentes. Instale o PyTorch e o Pillow "
+                "Dependências da CNN ausentes. Instale TensorFlow e Pillow "
                 "conforme as instruções do README."
             ),
         ) from error
@@ -226,7 +226,7 @@ async def predict_image(file: UploadFile = File(...)):
         raise HTTPException(status_code=400, detail=str(error)) from error
 
     return {
-        "model": "CNN CBIS-DDSM",
+        "model": "CNN BreaKHis MobileNetV2",
         "diagnosis": prediction["diagnosis"],
         "score_malignant": prediction["score_malignant"],
         "threshold": prediction["threshold"],
