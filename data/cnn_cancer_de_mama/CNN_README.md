@@ -93,7 +93,7 @@ confiável de desempenho em novas populações. Alterar o limiar muda o equilíb
 entre falsos positivos e falsos negativos; escolhê-lo na validação não
 acrescenta dados nem torna a avaliação independente.
 
-Não é necessário um dataset de 100 GB para fazer uma validação útil. É mais
+Não é necessário um dataset de muitos GB para fazer uma validação útil. É mais
 importante ter rótulos confiáveis e pacientes suficientes, mantidos separados
 entre treino, validação e teste; um conjunto externo de pacientes ou uma
 validação cruzada agrupada por paciente pode ajudar a estimar melhor a
