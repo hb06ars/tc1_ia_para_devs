@@ -3,7 +3,7 @@
   "model_file": "breakhis_mobilenetv2.keras",
   "dataset": "BreaKHis",
   "image_size": 128,
-  "decision_threshold": 0.5471062660217285,
+  "decision_threshold": 0.6561826467514038,
   "threshold_unit": "image",
   "positive_class": "malignant",
   "preprocessing": "MobileNetV2 preprocess_input on RGB pixels",
