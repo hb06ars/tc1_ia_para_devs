@@ -111,6 +111,7 @@ A API também disponibiliza a documentação interativa em `http://127.0.0.1:800
 A página web também aceita imagens JPEG, PNG ou BMP do conjunto histopatológico
 BreaKHis. O modelo MobileNetV2 recebe uma imagem de tecido em RGB; ele não
 analisa mamografias nem deve ser usado em imagens de outros tipos de exame.
+As imagens foram obtidas no [BreaKHis publicado no Kaggle](https://www.kaggle.com/datasets/ambarish/breakhis/data).
 
 Para treinar e habilitar a classificação:
 

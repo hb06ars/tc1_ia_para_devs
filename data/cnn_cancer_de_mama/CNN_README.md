@@ -10,8 +10,10 @@ notebook é `cnn_cancer_de_mama.ipynb`; não é o fluxo anterior do CBIS-DDSM.
 
 ## Dados e estrutura
 
-Obtenha o [conjunto BreaKHis](https://www.kaggle.com/datasets/ambarish/breakhis)
-e extraia os arquivos sem alterar sua estrutura:
+As imagens utilizadas neste projeto foram obtidas do
+[BreaKHis publicado no Kaggle](https://www.kaggle.com/datasets/ambarish/breakhis/data).
+Consulte a página de origem para obter o conjunto e suas informações de uso;
+extraia os arquivos sem alterar sua estrutura:
 
 ```text
 data/
