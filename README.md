@@ -20,6 +20,21 @@
 > # Link vídeo Youtube:
 > https://youtu.be/UJ1qV_k1Ors
 
+## Como executar o Dockerfile e a aplicação `main.py`
+
+Com o Docker Desktop iniciado, abra o PowerShell na raiz do projeto e execute:
+
+```powershell
+# Construir a imagem a partir do Dockerfile
+docker build -t cancer-mama .
+
+# Executar python main.py no contêiner e manter os arquivos gerados localmente
+$resultsPath = (Get-Location).Path + "\results"
+docker run --rm -v "${resultsPath}:/app/results" cancer-mama python main.py
+```
+
+`/app` é o diretório de trabalho dentro do contêiner, definido no Dockerfile; não é uma pasta que você precisa ter no computador. O parâmetro `-v` conecta a pasta `results` do projeto a `/app/results` no contêiner, para que os arquivos gerados pelo `main.py` permaneçam disponíveis localmente.
+
 
 ## Inicialização rápida (Windows)
 
