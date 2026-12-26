@@ -36,6 +36,7 @@ execute `python main.py` no ambiente virtual.
 # Classificação de câncer de mama
 
 Projeto acadêmico de classificação de câncer de mama com dados tabulares e imagens. O fluxo tabular compara Regressão Logística, SVM e Árvore de Decisão; o extra de visão computacional usa MobileNetV2 com transfer learning em imagens histopatológicas do BreaKHis.
+Site: https://www.kaggle.com/datasets/uciml/breast-cancer-wisconsin-data/data
 
 ## Tema e dados
 
