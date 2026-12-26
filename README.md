@@ -12,6 +12,11 @@
 | José Henrique Siqueira Brandão | RM379302 |
 | Ricardo dos Reis Xavier Santana | RM379133 |
 
+> # Importante: 
+> A decisão clínica final, cabe ao profissional de saúde. <br><br>
+> O modelo não é uma ferramenta médica validada, não substitui exames ou avaliação profissional e não deve determinar diagnósticos ou tratamentos. 
+> <br><br>
+
 ## Inicialização rápida (Windows)
 
 Com o Python 3.12 instalado, abra o PowerShell na pasta do projeto e copie e
@@ -302,4 +307,4 @@ Os resultados da análise ficam em `results/`:
 - Validação cruzada e teste ajudam a avaliar o comportamento do modelo nesta base, mas não comprovam segurança ou eficácia em pacientes reais. 
 - O modelo não é uma ferramenta médica validada, não substitui exames ou avaliação profissional e não deve determinar diagnósticos ou tratamentos. 
 
-## **A decisão clínica cabe ao profissional de saúde.**
+## **A decisão clínica final, cabe ao profissional de saúde.**
