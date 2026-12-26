@@ -17,6 +17,10 @@
 > O modelo não é uma ferramenta médica validada, não substitui exames ou avaliação profissional e não deve determinar diagnósticos ou tratamentos. 
 > <br><br>
 
+> # Link vídeo Youtube:
+> https://youtu.be/UJ1qV_k1Ors
+
+
 ## Inicialização rápida (Windows)
 
 Com o Python 3.12 instalado, abra o PowerShell na pasta do projeto e copie e
