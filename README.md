@@ -20,6 +20,15 @@
 > # Link vídeo Youtube:
 > https://youtu.be/UJ1qV_k1Ors
 
+
+> # Downloads:
+> - O **dataset** já está na pasta: `data/breast_cancer.csv` <br>
+> Mas caso queira baixar novamente, segue o link: https://www.kaggle.com/datasets/uciml/breast-cancer-wisconsin-data/data
+>  <br> <br> - O **CNN**, não foi mantido na pasta por conter 6GB de tamanho.
+> <br>Mas caso queira baixar novamente, segue o link: https://www.kaggle.com/datasets/ambarish/breakhis/data
+> - Extraia o BreaKHis para `data/cnn_cancer_de_mama/cancer_de_mama_imagens/`, mantendo `Folds.csv` e a estrutura de imagens original. Consulte `data/cnn_cancer_de_mama/CNN_README.md`.
+
+
 ## Como executar o Dockerfile e a aplicação `main.py`
 
 Com o Docker Desktop iniciado, abra o PowerShell na raiz do projeto e execute:
